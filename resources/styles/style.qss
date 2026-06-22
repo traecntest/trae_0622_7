@@ -12,8 +12,8 @@ QMainWindow, QWidget {
 #sidebar {
     background-color: #ffffff;
     border-right: 1px solid #e2e8f0;
-    min-width: 240px;
-    max-width: 280px;
+    min-width: 260px;
+    max-width: 300px;
 }
 
 #sidebarTitle {
@@ -32,10 +32,11 @@ QMainWindow, QWidget {
 }
 
 #personaList::item {
-    padding: 12px 16px;
-    margin: 4px 0;
+    padding: 0px;
+    margin: 4px 4px;
     border-radius: 8px;
     background-color: transparent;
+    border: 1px solid transparent;
     transition: background-color 0.2s;
 }
 
@@ -48,15 +49,8 @@ QMainWindow, QWidget {
     border: 1px solid #c7d2fe;
 }
 
-#personaList::item:selected .persona-name {
+#personaList::item:selected QLabel {
     color: #4f46e5;
-    font-weight: 600;
-}
-
-.persona-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
 }
 
 .persona-icon {

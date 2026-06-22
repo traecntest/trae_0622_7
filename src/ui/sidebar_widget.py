@@ -62,6 +62,7 @@ class PersonaListWidget(QWidget):
             item.setData(Qt.UserRole, persona)
             
             widget = self._create_persona_item_widget(persona)
+            widget.adjustSize()
             item.setSizeHint(widget.sizeHint())
             self.list_widget.addItem(item)
             self.list_widget.setItemWidget(item, widget)
@@ -76,12 +77,12 @@ class PersonaListWidget(QWidget):
 
     def _create_persona_item_widget(self, persona: Persona) -> QWidget:
         widget = QFrame()
+        widget.setObjectName("personaItemFrame")
+        widget.setMinimumHeight(64)
         widget.setStyleSheet(f"""
-            QFrame {{
+            QFrame#personaItemFrame {{
                 background-color: transparent;
-            }}
-            QFrame:hover {{
-                background-color: #f1f5f9;
+                border: none;
             }}
         """)
         
@@ -91,6 +92,8 @@ class PersonaListWidget(QWidget):
 
         icon_label = QLabel(persona.icon)
         icon_label.setStyleSheet("font-size: 24px;")
+        icon_label.setFixedSize(32, 32)
+        icon_label.setAlignment(Qt.AlignCenter)
         layout.addWidget(icon_label)
 
         info_layout = QVBoxLayout()

@@ -26,7 +26,7 @@ class SceneBar(QWidget):
         all_btn.setObjectName("sceneBtn")
         all_btn.setCheckable(True)
         all_btn.setChecked(True)
-        all_btn.clicked.connect(lambda: self._on_scene_clicked(None))
+        all_btn.clicked.connect(lambda *args: self._on_scene_clicked(None))
         self._button_group.addButton(all_btn)
         layout.addWidget(all_btn)
 
@@ -54,7 +54,7 @@ class SceneBar(QWidget):
                     color: #ffffff;
                 }}
             """)
-            btn.clicked.connect(lambda checked, s=scene: self._on_scene_clicked(s))
+            btn.clicked.connect(lambda *args, s=scene: self._on_scene_clicked(s))
             self._button_group.addButton(btn)
             self.layout().insertWidget(len(self._scene_buttons) + 1, btn)
             self._scene_buttons.append(btn)
