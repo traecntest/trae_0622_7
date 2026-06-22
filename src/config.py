@@ -2,10 +2,10 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
 
 class Config:
+    BASE_DIR = Path(__file__).resolve().parent.parent
+    
     APP_NAME = "Persona Mirror"
     APP_VERSION = "1.0.0"
     
@@ -24,5 +24,8 @@ class Config:
 
     @classmethod
     def ensure_data_dir(cls):
-        (BASE_DIR / "data").mkdir(exist_ok=True)
-        (BASE_DIR / "output").mkdir(exist_ok=True)
+        (cls.BASE_DIR / "data").mkdir(exist_ok=True)
+        (cls.BASE_DIR / "output").mkdir(exist_ok=True)
+
+
+load_dotenv(Config.BASE_DIR / ".env")
