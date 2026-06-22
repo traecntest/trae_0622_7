@@ -13,6 +13,7 @@ from ..config import Config
 
 class FloatingWindow(QWidget):
     generate_clicked = Signal(str)
+    cancel_clicked = Signal()
     show_main_window = Signal()
 
     def __init__(
@@ -168,6 +169,25 @@ class FloatingWindow(QWidget):
         self.generate_btn.setShortcut("Ctrl+Enter")
         action_layout.addWidget(self.generate_btn)
 
+        self.cancel_btn = QPushButton("⏹️ 取消")
+        self.cancel_btn.setStyleSheet("""
+            QPushButton {
+                background-color: #dc2626;
+                color: #ffffff;
+                border: none;
+                border-radius: 6px;
+                padding: 8px 16px;
+                font-weight: 600;
+                font-size: 13px;
+            }
+            QPushButton:hover {
+                background-color: #b91c1c;
+            }
+        """)
+        self.cancel_btn.clicked.connect(self._on_cancel_clicked)
+        self.cancel_btn.setVisible(False)
+        action_layout.addWidget(self.cancel_btn)
+
         self.copy_btn = QPushButton("📋 复制")
         self.copy_btn.setStyleSheet("""
             QPushButton {
@@ -222,6 +242,9 @@ class FloatingWindow(QWidget):
             self._generated_text = ""
             self.generate_clicked.emit(text)
 
+    def _on_cancel_clicked(self):
+        self.cancel_clicked.emit()
+
     def _on_copy_clicked(self):
         text = self.output_text.toPlainText().strip()
         if text:
@@ -233,7 +256,9 @@ class FloatingWindow(QWidget):
     @Slot()
     def _on_generation_started(self):
         self.generate_btn.setEnabled(False)
-        self.generate_btn.setText("⏳ 生成中...")
+        self.generate_btn.setVisible(False)
+        self.cancel_btn.setVisible(True)
+        self.cancel_btn.setEnabled(True)
         self.status_label.setText("正在润色...")
 
     @Slot(str)
@@ -245,14 +270,16 @@ class FloatingWindow(QWidget):
 
     @Slot(object)
     def _on_generation_finished(self, result):
+        self.cancel_btn.setVisible(False)
+        self.generate_btn.setVisible(True)
         self.generate_btn.setEnabled(True)
-        self.generate_btn.setText("🚀 润色")
         self.status_label.setText(f"✓ 完成 | {result.total_tokens} tokens")
 
     @Slot(str)
     def _on_generation_error(self, error: str):
+        self.cancel_btn.setVisible(False)
+        self.generate_btn.setVisible(True)
         self.generate_btn.setEnabled(True)
-        self.generate_btn.setText("🚀 润色")
         self.status_label.setText(f"❌ 错误")
         self.output_text.setPlainText(f"错误：{error}")
 

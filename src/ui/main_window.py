@@ -108,6 +108,7 @@ class MainWindow(QMainWindow):
         self.scene_bar.scene_selected.connect(self._on_scene_selected)
         
         self.main_panel.generate_clicked.connect(self._on_generate_clicked)
+        self.main_panel.cancel_clicked.connect(self._on_cancel_clicked)
         self.main_panel.copy_clicked.connect(lambda: self.statusBar().showMessage("已复制到剪贴板", 2000))
 
     def _load_style(self):
@@ -170,11 +171,17 @@ class MainWindow(QMainWindow):
         self._generation_service.generate(text, use_streaming=True)
 
     @Slot()
+    def _on_cancel_clicked(self):
+        self._generation_service.cancel()
+        self.statusBar().showMessage("已取消生成", 2000)
+
+    @Slot()
     def toggle_floating_window(self):
         if not self._floating_window:
             self._floating_window = FloatingWindow(self._generation_service)
             self._floating_window.show_main_window.connect(self.show_and_activate)
             self._floating_window.generate_clicked.connect(self._on_generate_clicked)
+            self._floating_window.cancel_clicked.connect(self._on_cancel_clicked)
         
         if self._floating_window.isVisible():
             self._floating_window.hide()

@@ -105,6 +105,7 @@ class PersonaListWidget(QWidget):
             font-weight: 600;
             color: #334155;
         """)
+        name_label.setMaximumWidth(180)
         if persona.is_default:
             name_label.setText(f"{persona.name}  ⭐")
         
@@ -113,7 +114,13 @@ class PersonaListWidget(QWidget):
             font-size: 11px;
             color: #94a3b8;
         """)
-        desc_label.setWordWrap(True)
+        desc_label.setMaximumWidth(180)
+        desc_label.setWordWrap(False)
+        
+        font_metrics = desc_label.fontMetrics()
+        elided_desc = font_metrics.elidedText(persona.description, Qt.ElideRight, 170)
+        desc_label.setText(elided_desc)
+        desc_label.setToolTip(persona.description)
         
         info_layout.addWidget(name_label)
         info_layout.addWidget(desc_label)

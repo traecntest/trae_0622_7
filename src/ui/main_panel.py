@@ -12,6 +12,7 @@ from ..llm import GenerationResult
 
 class MainPanel(QWidget):
     generate_clicked = Signal(str)
+    cancel_clicked = Signal()
     copy_clicked = Signal()
     clear_clicked = Signal()
 
@@ -94,6 +95,13 @@ class MainPanel(QWidget):
         self.generate_btn.setShortcut("Ctrl+Enter")
         action_layout.addWidget(self.generate_btn)
 
+        self.cancel_btn = QPushButton("⏹️ 取消")
+        self.cancel_btn.setObjectName("cancelBtn")
+        self.cancel_btn.clicked.connect(self._on_cancel_clicked)
+        self.cancel_btn.setEnabled(False)
+        self.cancel_btn.hide()
+        action_layout.addWidget(self.cancel_btn)
+
         self.copy_btn = QPushButton("📋 复制结果")
         self.copy_btn.setObjectName("copyBtn")
         self.copy_btn.clicked.connect(self._on_copy_clicked)
@@ -124,6 +132,10 @@ class MainPanel(QWidget):
             self.generate_clicked.emit(text)
 
     @Slot()
+    def _on_cancel_clicked(self):
+        self.cancel_clicked.emit()
+
+    @Slot()
     def _on_copy_clicked(self):
         text = self.output_text.toPlainText().strip()
         if text:
@@ -147,7 +159,9 @@ class MainPanel(QWidget):
     @Slot()
     def _on_generation_started(self):
         self.generate_btn.setEnabled(False)
-        self.generate_btn.setText("⏳ 生成中...")
+        self.generate_btn.setVisible(False)
+        self.cancel_btn.setVisible(True)
+        self.cancel_btn.setEnabled(True)
         self.loading_label.setText("正在润色，请稍候...")
 
     @Slot(str)
@@ -159,8 +173,9 @@ class MainPanel(QWidget):
 
     @Slot(GenerationResult)
     def _on_generation_finished(self, result: GenerationResult):
+        self.cancel_btn.setVisible(False)
+        self.generate_btn.setVisible(True)
         self.generate_btn.setEnabled(True)
-        self.generate_btn.setText("🚀 一键润色")
         self.loading_label.setText(f"✓ 生成完成 | {result.total_tokens} tokens")
         
         self._generation_service.save_to_history(
@@ -170,8 +185,9 @@ class MainPanel(QWidget):
 
     @Slot(str)
     def _on_generation_error(self, error: str):
+        self.cancel_btn.setVisible(False)
+        self.generate_btn.setVisible(True)
         self.generate_btn.setEnabled(True)
-        self.generate_btn.setText("🚀 一键润色")
         self.loading_label.setText(f"❌ {error}")
         self.output_text.setPlainText(f"错误：{error}")
 

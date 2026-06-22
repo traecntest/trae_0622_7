@@ -195,6 +195,21 @@ QPushButton#generateBtn:disabled {
     background-color: #a5b4fc;
 }
 
+QPushButton#cancelBtn {
+    background-color: #dc2626;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: background-color 0.2s;
+}
+
+QPushButton#cancelBtn:hover {
+    background-color: #b91c1c;
+}
+
 QPushButton#copyBtn, QPushButton#clearBtn {
     background-color: #ffffff;
     color: #475569;
