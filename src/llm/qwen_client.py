@@ -23,9 +23,18 @@ class QwenClient:
         self.model = model or Config.QWEN_MODEL
         self.base_url = base_url or Config.QWEN_BASE_URL
         self.endpoint = f"{self.base_url}/chat/completions"
+        self._active_response: Optional[requests.Response] = None
 
     def is_configured(self) -> bool:
         return bool(self.api_key and self.api_key.startswith("sk-") and not self.api_key.startswith("sk-sp-"))
+
+    def abort(self):
+        if self._active_response is not None:
+            try:
+                self._active_response.close()
+            except Exception:
+                pass
+            self._active_response = None
 
     def _build_headers(self) -> Dict[str, str]:
         return {
@@ -157,29 +166,33 @@ class QwenClient:
                 "stream": True,
             }
 
-            with requests.post(
+            response = requests.post(
                 self.endpoint,
                 headers=self._build_headers(),
                 json=payload,
                 timeout=60,
                 stream=True,
-            ) as response:
-                response.raise_for_status()
-                for line in response.iter_lines():
-                    if line:
-                        line = line.decode("utf-8")
-                        if line.startswith("data: "):
-                            data_str = line[6:]
-                            if data_str == "[DONE]":
-                                break
-                            try:
-                                data = json.loads(data_str)
-                                if "choices" in data and len(data["choices"]) > 0:
-                                    delta = data["choices"][0].get("delta", {})
-                                    content = delta.get("content", "")
-                                    if content:
-                                        yield content
-                            except json.JSONDecodeError:
-                                continue
+            )
+            response.raise_for_status()
+            self._active_response = response
+
+            for line in response.iter_lines():
+                if line:
+                    line = line.decode("utf-8")
+                    if line.startswith("data: "):
+                        data_str = line[6:]
+                        if data_str == "[DONE]":
+                            break
+                        try:
+                            data = json.loads(data_str)
+                            if "choices" in data and len(data["choices"]) > 0:
+                                delta = data["choices"][0].get("delta", {})
+                                content = delta.get("content", "")
+                                if content:
+                                    yield content
+                        except json.JSONDecodeError:
+                            continue
         except Exception as e:
             yield f"\n[错误: {str(e)}]"
+        finally:
+            self._active_response = None

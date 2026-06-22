@@ -3,7 +3,7 @@ from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel, QListWidget, QListWidgetItem,
     QPushButton, QHBoxLayout, QFrame
 )
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, Signal, QSize
 from PySide6.QtGui import QColor
 
 from ..models import Persona
@@ -60,10 +60,9 @@ class PersonaListWidget(QWidget):
         for persona in self._personas:
             item = QListWidgetItem(self.list_widget)
             item.setData(Qt.UserRole, persona)
-            
+
             widget = self._create_persona_item_widget(persona)
-            widget.adjustSize()
-            item.setSizeHint(widget.sizeHint())
+            item.setSizeHint(QSize(0, 76))
             self.list_widget.addItem(item)
             self.list_widget.setItemWidget(item, widget)
 
@@ -78,14 +77,14 @@ class PersonaListWidget(QWidget):
     def _create_persona_item_widget(self, persona: Persona) -> QWidget:
         widget = QFrame()
         widget.setObjectName("personaItemFrame")
-        widget.setMinimumHeight(64)
+        widget.setFixedHeight(76)
         widget.setStyleSheet(f"""
             QFrame#personaItemFrame {{
                 background-color: transparent;
                 border: none;
             }}
         """)
-        
+
         layout = QHBoxLayout(widget)
         layout.setContentsMargins(12, 10, 12, 10)
         layout.setSpacing(10)
@@ -98,7 +97,7 @@ class PersonaListWidget(QWidget):
 
         info_layout = QVBoxLayout()
         info_layout.setSpacing(2)
-        
+
         name_label = QLabel(persona.name)
         name_label.setStyleSheet("""
             font-size: 14px;
@@ -108,7 +107,7 @@ class PersonaListWidget(QWidget):
         name_label.setMaximumWidth(180)
         if persona.is_default:
             name_label.setText(f"{persona.name}  ⭐")
-        
+
         desc_label = QLabel(persona.description)
         desc_label.setStyleSheet("""
             font-size: 11px;
@@ -116,14 +115,15 @@ class PersonaListWidget(QWidget):
         """)
         desc_label.setMaximumWidth(180)
         desc_label.setWordWrap(False)
-        
+
         font_metrics = desc_label.fontMetrics()
         elided_desc = font_metrics.elidedText(persona.description, Qt.ElideRight, 170)
         desc_label.setText(elided_desc)
         desc_label.setToolTip(persona.description)
-        
+
         info_layout.addWidget(name_label)
         info_layout.addWidget(desc_label)
+        info_layout.addStretch(1)
         layout.addLayout(info_layout, 1)
 
         color_dot = QLabel()

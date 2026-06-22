@@ -42,14 +42,24 @@ class GenerationWorker(QThread):
             ):
                 if not self._is_running:
                     break
+                if chunk.startswith("\n[错误"):
+                    full_text = chunk.strip()
+                    break
                 full_text += chunk
                 self.progress.emit(chunk)
-            
-            result = GenerationResult(
-                text=full_text,
-                success=not full_text.startswith("[错误"),
-                error=None if not full_text.startswith("[错误") else full_text,
-            )
+
+            if not self._is_running:
+                result = GenerationResult(
+                    text=full_text,
+                    success=True,
+                )
+            else:
+                is_error = full_text.startswith("[错误")
+                result = GenerationResult(
+                    text=full_text,
+                    success=not is_error,
+                    error=full_text if is_error else None,
+                )
             self.finished.emit(result)
         else:
             result = self.client.generate(
@@ -64,6 +74,10 @@ class GenerationWorker(QThread):
 
     def stop(self):
         self._is_running = False
+        try:
+            self.client.abort()
+        except Exception:
+            pass
 
 
 class GenerationService(QObject):
@@ -110,7 +124,6 @@ class GenerationService(QObject):
 
         if self._worker and self._worker.isRunning():
             self._worker.stop()
-            self._worker.wait()
 
         self.generation_started.emit()
 
@@ -155,7 +168,6 @@ class GenerationService(QObject):
     def cancel(self):
         if self._worker and self._worker.isRunning():
             self._worker.stop()
-            self._worker.wait()
 
     def get_history(self, limit: int = 50) -> List[Conversation]:
         return Conversation.get_recent(limit)
